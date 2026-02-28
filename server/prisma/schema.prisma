@@ -1,0 +1,122 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   // SUPER_ADMIN, HR_MANAGER, RECRUITER, FINANCE_MANAGER, EMPLOYEE
+  employee  Employee? @relation(fields: [employeeId], references: [id])
+  employeeId String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Employee {
+  id              String   @id @default(uuid())
+  employeeId      String   @unique // Official ID like EMP001
+  firstName       String
+  lastName        String
+  email           String   @unique
+  phone           String
+  pan             String   @unique
+  aadhaar         String   @unique
+  uan             String?  @unique
+  esic            String?  @unique
+  department      String
+  designation     String
+  joiningDate     DateTime
+  status          String   @default("ACTIVE") // ACTIVE, RESIGNED, TERMINATED
+  basicSalary     Float
+  bankName        String?
+  accountNo       String?
+  ifsc            String?
+  
+  user            User?
+  attendance      Attendance[]
+  leaves          Leave[]
+  payroll         Payroll[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Attendance {
+  id          String   @id @default(uuid())
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  employeeId  String
+  date        DateTime
+  checkIn     DateTime?
+  checkOut    DateTime?
+  status      String   // PRESENT, ABSENT, LATE, ON_LEAVE
+  createdAt   DateTime @default(now())
+}
+
+model Leave {
+  id          String   @id @default(uuid())
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  employeeId  String
+  type        String   // CL, SL, EL
+  startDate   DateTime
+  endDate     DateTime
+  reason      String?
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedBy  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Payroll {
+  id              String   @id @default(uuid())
+  employee        Employee @relation(fields: [employeeId], references: [id])
+  employeeId      String
+  month           Int
+  year            Int
+  basic           Float
+  hra             Float
+  specialAllowance Float
+  bonus           Float    @default(0)
+  pf              Float
+  esi             Float
+  pt              Float
+  tds             Float
+  netSalary       Float
+  status          String   @default("DRAFT") // DRAFT, PROCESSED, PAID
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model JobPost {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  department  String
+  location    String
+  salaryRange String?
+  status      String   @default("OPEN") // OPEN, CLOSED
+  candidates  Candidate[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Candidate {
+  id          String   @id @default(uuid())
+  job         JobPost  @relation(fields: [jobId], references: [id])
+  jobId       String
+  firstName   String
+  lastName    String
+  email       String
+  phone       String
+  resumeUrl   String
+  status      String   @default("APPLIED") // APPLIED, SHORTLISTED, INTERVIEW, SELECTED, REJECTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
