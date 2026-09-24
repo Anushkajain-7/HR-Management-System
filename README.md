@@ -2,10 +2,6 @@
 
 A premium, production-grade HRMS tailored for Indian organizations, featuring role-based access, automated India-compliant payroll (PF, ESI, PT, TDS), attendance tracking, and recruitment management.
 
-## 🔗 Repository
-[https://github.com/saiiexd/HRMS](https://github.com/saiiexd/HRMS)
-
-
 ## Getting Started
 
 Follow these steps to get the project up and running on your local machine.
